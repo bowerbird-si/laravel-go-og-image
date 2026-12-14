@@ -4,13 +4,13 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-og-image/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-og-image/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/index.md) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Pure-Go Open Graph SVG and PNG card generator with cached fonts and pluggable templates for Laravel for Go.
+Pure-Go Open Graph SVG and PNG card generator with cached fonts and pluggable templates for Laravel for Go. Render 1200 × 630 social preview cards in memory without cgo, Node.js, or headless browsers.
 
 **Status:** in development, not released yet.
 
 ## Quick start
 
-```sh
+```shellscript
 go get github.com/bowerbird-si/laravel-go-og-image
 ```
 
@@ -20,21 +20,31 @@ package ogimage_test
 import (
 	"fmt"
 
-	"github.com/bowerbird-si/laravel-go-og-image"
+	ogimage "github.com/bowerbird-si/laravel-go-og-image"
 )
 
-// The quick start: the README shows this example, and CI runs it.
-func Example() {
-	fmt.Println(ogimage.Version != "")
-	// Output: true
+func ExampleNewCard() {
+	card := ogimage.NewCard("Release notes").
+		WithEyebrow("Product updates").
+		WithSubtitle("See what changed this week").
+		WithFooter("Documentation")
+	png, err := ogimage.DefaultRenderer().RenderPNG(card)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%d x %d pixels, PNG=%v\n", card.Width, card.Height, len(png) > 0 && string(png[:4]) == "\x89PNG")
+	// Output:
+	// 1200 x 630 pixels, PNG=true
 }
 ```
 
-The same code is in [`example_test.go`](example_test.go); CI compiles it, and runs it when it has an `// Output:` line.
+The same example runs in CI from [`example_test.go`](example_test.go). For Laravel for Go route responses, see [`laravelogimage/example_test.go`](laravelogimage/example_test.go).
 
 ## Installation and configuration
 
-See the [guide](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/index.md).
+Import the framework-free core package (`github.com/bowerbird-si/laravel-go-og-image`) for standalone Go services, or add `github.com/bowerbird-si/laravel-go-og-image/laravelogimage` for `go.laravel.com` v0.3.0 package registration and HTTP response helpers.
+
+Read [Getting started](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/getting-started.md), the [Cookbook](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/cookbook.md), and [Differences from the Rust package](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/differences-from-rust.md).
 
 ## Compatibility
 
@@ -45,7 +55,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/do
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-23 tests · 3 fuzz targets (counted by `kit readme`)
+24 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -63,11 +73,11 @@ sure, open an issue first.
 
 ## Credits
 
-Built for Laravel for Go.
+Rasterizes SVG cards in pure Go with [oksvg](https://github.com/srwiley/oksvg), [rasterx](https://github.com/srwiley/rasterx), and [golang.org/x/image](https://pkg.go.dev/golang.org/x/image) (all BSD-3-Clause). Default bundled fonts are Open Sans Regular and Bold v1.10 (Apache-2.0); see [NOTICE](NOTICE) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt). Built for Laravel for Go.
 
 ## Status and licence
 
-Maintenance status: active.
+Maintenance status: active. Library code is MIT licensed (see [LICENSE](LICENSE)); bundled Open Sans fonts are licensed under Apache-2.0 (see [NOTICE](NOTICE) and [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)).
 
 <!-- kit:licence -->
 Licence: [MIT](LICENSE).

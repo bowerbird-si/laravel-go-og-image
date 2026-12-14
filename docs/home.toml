@@ -1,0 +1,53 @@
+tagline = "Pure-Go Open Graph SVG and PNG card generator with cached fonts and pluggable templates for Laravel for Go."
+lead = "Render 1200 × 630 Open Graph preview cards to SVG and PNG in pure Go without cgo, with a process-wide cached Open Sans font database, pluggable SVG templates, bounded rasterization, and Laravel for Go HTTP responses."
+install = "go get github.com/bowerbird-si/laravel-go-og-image"
+
+[[feature]]
+title = "Cached bundled fonts"
+text = "Embeds Apache-2.0 Open Sans Regular and Bold in a process-wide `sync.Once` font database so PNG rendering works identically in minimal containers without system fonts."
+
+[[feature]]
+title = "Pluggable SVG templates"
+text = "Use `DefaultTemplate` with word wrapping and neutral dark or light themes matching the Rust twin's SVG output, or pass any `Template` implementation or `TemplateFunc` with `EscapeXML`."
+
+[[feature]]
+title = "Pure-Go bounded rasterization"
+text = "Rasterizes SVG to PNG with `oksvg`, `rasterx`, and `golang.org/x/image` with zero cgo, enforcing dimension, pixel, text, font, and XML limits while ignoring external image references."
+
+[[feature]]
+title = "Laravel for Go 0.3 adapter"
+text = "Serve PNG or SVG cards from routes via `laravelogimage.CardPNGResponse`, `PNG`, or `SVG`, setting `Content-Type`, `X-Content-Type-Options: nosniff`, and validated `Cache-Control`."
+
+[[example]]
+title = "Render a PNG card"
+text = "Create a `Card` and render PNG bytes using the cached bundled font database."
+lang = "go"
+code = '''
+card := ogimage.NewCard("Release notes").
+	WithEyebrow("Product updates").
+	WithSubtitle("See what changed this week").
+	WithFooter("Documentation")
+png, err := ogimage.DefaultRenderer().RenderPNG(card)
+if err != nil {
+	return err
+}
+fmt.Printf("%d x %d pixels, %d bytes\n", card.Width, card.Height, len(png))
+'''
+
+[[example]]
+title = "Serve cards from a Laravel for Go route"
+text = "Return an Open Graph PNG response directly from a Laravel for Go route."
+lang = "go"
+code = '''
+laravel.Options{
+	Packages: []laravel.Package{laravelogimage.New()},
+	Routes: laravel.Routes{
+		Web: func(route *routing.Router, _ *config.Config) {
+			route.Get("/og/{title}", func(r *web.Request) *web.Response {
+				card := ogimage.NewCard(r.PathValue("title")).WithEyebrow("Documentation")
+				return laravelogimage.CardPNGResponse(card)
+			})
+		},
+	},
+}
+'''
