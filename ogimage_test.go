@@ -6,6 +6,7 @@ import (
 	"errors"
 	"image"
 	"image/png"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -393,6 +394,47 @@ func TestValidatesCardSVGAndTemplateDimensionsAndLimits(t *testing.T) {
 	if _, err := NewRenderer(WithCacheControl("private\r\ncontent-type: text/html")); !errors.Is(err, ErrInvalidCacheControl) {
 		t.Fatalf("CRLF cache control err = %v, want ErrInvalidCacheControl", err)
 	}
+
+	// Overflow-safe pixel ceiling check with math.MaxInt dimensions.
+	hugeLimits, err := NewRenderer(WithMaxDimensions(math.MaxInt, math.MaxInt))
+	if err != nil {
+		t.Fatalf("NewRenderer(MaxInt) error = %v", err)
+	}
+	if _, err := hugeLimits.RenderSVG(card.WithDimensions(math.MaxInt, 2)); !errors.Is(err, ErrDimensionsTooLarge) {
+		t.Fatalf("MaxInt x 2 err = %v, want ErrDimensionsTooLarge", err)
+	}
+
+	// Raised WithMaxTextBytes works consistently for both DefaultTemplate and custom templates.
+	raised, err := NewRenderer(WithMaxTextBytes(MaxTextBytes + 16))
+	if err != nil {
+		t.Fatalf("NewRenderer(raised text limit) error = %v", err)
+	}
+	longCard := NewCard(strings.Repeat("a", MaxTextBytes+8))
+	if _, err := raised.RenderSVG(longCard); err != nil {
+		t.Fatalf("raised.RenderSVG(DefaultTemplate) unexpected error = %v", err)
+	}
+	if _, err := raised.RenderSVGWithTemplate(longCard, DefaultTemplate{}); err != nil {
+		t.Fatalf("raised.RenderSVGWithTemplate(DefaultTemplate) unexpected error = %v", err)
+	}
+	if _, err := raised.RenderSVG(NewCard(strings.Repeat("a", MaxTextBytes+17))); !errors.Is(err, ErrTextTooLong) {
+		t.Fatalf("exceeding raised text limit err = %v, want ErrTextTooLong", err)
+	}
+
+	// Malformed XML documents: multiple root elements, trailing non-whitespace text, duplicate attributes.
+	malformedCases := []struct {
+		name string
+		svg  string
+	}{
+		{"multiple roots", `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/><svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>`},
+		{"trailing text", `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>trailing`},
+		{"leading text", `leading<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>`},
+		{"duplicate attr", `<svg xmlns="http://www.w3.org/2000/svg" width="8" width="8" height="8"/>`},
+	}
+	for _, mc := range malformedCases {
+		if _, err := r.RasterizeSVG(mc.svg); !errors.Is(err, ErrSVGParse) {
+			t.Fatalf("%s: RasterizeSVG err = %v, want ErrSVGParse", mc.name, err)
+		}
+	}
 }
 
 func TestWrapsAndTruncatesLongTitlesAndOmitsEmptyText(t *testing.T) {
@@ -461,6 +503,44 @@ func TestGoldenSVGMatchesRustTwinOutput(t *testing.T) {
 </svg>`
 	if got != want {
 		t.Fatalf("SVG mismatch:\ngot:\n%s\n\nwant:\n%s", got, want)
+	}
+
+	// Resized light card with custom accent and Unicode whitespace.
+	lightAccent, err := LightTheme().WithAccent("#268")
+	if err != nil {
+		t.Fatalf("WithAccent error = %v", err)
+	}
+	resized, err := NewCard("Release\u00a0notes\u2003and updates").
+		WithEyebrow("Changelog").
+		WithFooter("v0.1.0").
+		WithDimensions(600, 315).
+		WithTheme(lightAccent).
+		RenderSVG()
+	if err != nil {
+		t.Fatalf("resized RenderSVG error = %v", err)
+	}
+	wantResized := `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="315">
+  <defs>
+    <linearGradient id="background" x2="100%" y2="100%">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#e2e8f0"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#background)"/>
+  <svg width="100%" height="100%" viewBox="0 0 1200 630">
+    <defs>
+      <clipPath id="text-area"><rect x="96" y="75" width="1008" height="500"/></clipPath>
+    </defs>
+    <rect x="96" y="80" width="48" height="5" rx="2.5" fill="#268"/>
+    <g font-family="sans-serif" clip-path="url(#text-area)">
+      <text x="96" y="132" font-size="26" font-weight="700" fill="#268">Changelog</text>
+      <text x="96" y="312" font-size="52" font-weight="700" fill="#0f172a">Release notes and updates</text>
+      <text x="96" y="547" font-size="23" font-weight="400" fill="#475569">v0.1.0</text>
+    </g>
+  </svg>
+</svg>`
+	if resized != wantResized {
+		t.Fatalf("resized light SVG mismatch:\ngot:\n%s\n\nwant:\n%s", resized, wantResized)
 	}
 }
 

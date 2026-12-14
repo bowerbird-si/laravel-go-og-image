@@ -35,12 +35,21 @@ func (f TemplateFunc) RenderSVG(card Card) (string, error) {
 type DefaultTemplate struct{}
 
 // RenderSVG generates SVG markup matching the default layout contract.
+// Direct calls enforce [MaxTextBytes]; calls through [Renderer] enforce the
+// renderer's configured [WithMaxTextBytes] limit.
 func (DefaultTemplate) RenderSVG(card Card) (string, error) {
 	if card.Width <= 0 || card.Height <= 0 {
 		return "", ErrInvalidDimensions
 	}
 	if err := validateCardText(card, MaxTextBytes); err != nil {
 		return "", err
+	}
+	return renderDefaultSVG(card)
+}
+
+func renderDefaultSVG(card Card) (string, error) {
+	if card.Width <= 0 || card.Height <= 0 {
+		return "", ErrInvalidDimensions
 	}
 	theme := card.Theme.resolved()
 	start := theme.BackgroundStart()

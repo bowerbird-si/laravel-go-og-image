@@ -217,7 +217,7 @@ func parseFontBytes(data []byte) ([]fontFace, error) {
 	}
 	n := col.NumFonts()
 	if n > MaxFonts {
-		n = MaxFonts
+		return nil, fmt.Errorf("%w: font collection contains %d faces, limit is %d", ErrFontTooLarge, n, MaxFonts)
 	}
 	faces := make([]fontFace, 0, n)
 	for i := range n {

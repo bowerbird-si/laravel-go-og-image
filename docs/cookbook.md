@@ -91,4 +91,4 @@ When options are omitted, `laravelogimage.Package` reads optional environment va
 | `OG_IMAGE_MAX_HEIGHT` | `4096` |
 | `OG_IMAGE_MAX_TEXT_BYTES` | `65536` |
 
-Explicit `laravelogimage.Option` arguments always take precedence over environment variables.
+Explicit `laravelogimage.Option` arguments override valid environment variable values. Malformed numeric environment values (such as a non-integer `OG_IMAGE_MAX_WIDTH`) fail at `Package.Register` startup before options are applied.

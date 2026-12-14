@@ -63,6 +63,17 @@ func TestLaravelRoutesServePNGAndSVGWithSecurityAndCacheHeaders(t *testing.T) {
 					}
 					return res
 				})
+				route.Get("/pkg-custom.svg", func(r *web.Request) *web.Response {
+					tmpl := ogimage.TemplateFunc(func(c ogimage.Card) (string, error) {
+						return `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8"><title>` +
+							ogimage.EscapeXML(c.Title) + `</title></svg>`, nil
+					})
+					res, err := laravelogimage.SVGWithTemplate(r, ogimage.NewCard("Template <route>"), tmpl)
+					if err != nil {
+						return web.Fail(err)
+					}
+					return res
+				})
 				route.Get("/card/{title}", func(r *web.Request) *web.Response {
 					return laravelogimage.CardPNGResponse(
 						ogimage.NewCard(r.PathValue("title")).WithEyebrow("Documentation").WithDimensions(240, 126),
@@ -121,6 +132,17 @@ func TestLaravelRoutesServePNGAndSVGWithSecurityAndCacheHeaders(t *testing.T) {
 	}
 	if !strings.Contains(string(svgRes.Body), "SVG &amp; routing") {
 		t.Fatalf("/og.svg missing escaped text: %s", string(svgRes.Body))
+	}
+
+	customSVGRes := client.Get("/pkg-custom.svg").AssertStatus(http.StatusOK)
+	if got := customSVGRes.Header.Get("Content-Type"); got != "image/svg+xml; charset=utf-8" {
+		t.Fatalf("/pkg-custom.svg Content-Type = %q, want image/svg+xml; charset=utf-8", got)
+	}
+	if got := customSVGRes.Header.Get("Cache-Control"); got != "public, max-age=7200" {
+		t.Fatalf("/pkg-custom.svg Cache-Control = %q, want public, max-age=7200", got)
+	}
+	if !strings.Contains(string(customSVGRes.Body), "Template &lt;route&gt;") {
+		t.Fatalf("/pkg-custom.svg missing escaped title: %s", string(customSVGRes.Body))
 	}
 }
 

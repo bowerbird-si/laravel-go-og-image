@@ -30,7 +30,7 @@ Render Open Graph social preview cards (`1200 × 630` by default) to SVG and PNG
 | `WithMaxTextBytes` / `OG_IMAGE_MAX_TEXT_BYTES` | `int` | `65536` bytes per card text field |
 | `WithCacheControl` / `OG_IMAGE_CACHE_CONTROL` | `string` | `"public, max-age=3600"` |
 | `WithoutBundledFonts()` | option | Bundled Open Sans Regular & Bold enabled |
-| `WithFontData(data []byte)` | option | None (max `16 MiB` per font, `64` faces total) |
+| `WithFontData(data []byte)` | option | None (max `16 MiB` per font file or collection, `64` faces total) |
 | `WithSystemFonts()` | option | Opt-in disabled |
 | `WithSansSerifFamily` / `WithSerifFamily` / `WithMonospaceFamily` | `string` | `"Open Sans"` when bundled, else first loaded family |
 
@@ -38,8 +38,10 @@ Render Open Graph social preview cards (`1200 × 630` by default) to SVG and PNG
 
 - Dimensions `<= 0` return `ErrInvalidDimensions`; dimensions above axis limits or `MaxPixels` (`16,777,216`) return `ErrDimensionsTooLarge`.
 - Text fields above `MaxTextBytes` return `ErrTextTooLong`.
-- Empty/corrupt font bytes return `ErrInvalidFontData`; fonts above `MaxFontBytes` or more than `MaxFonts` faces return `ErrFontTooLarge`.
-- `RasterizeSVG` rejects empty input, input above `MaxSVGBytes` (`1 MiB`), XML DTD/entity declarations, nesting deeper than 64, more than 4096 elements, and malformed XML with `ErrSVGParse`.
+- Empty/corrupt font bytes return `ErrInvalidFontData`; font files or collections above `MaxFontBytes` (`16 MiB`) or exceeding `MaxFonts` (`64` faces total) return `ErrFontTooLarge`.
+- `RasterizeSVG` rejects empty input, input above `MaxSVGBytes` (`1 MiB`), XML DTD/entity declarations, multiple root elements, non-whitespace character data outside the root element, duplicate attributes, nesting deeper than 64, more than 4096 elements, and malformed XML with `ErrSVGParse`.
+- `RasterizeSVG` renders vector shapes and gradients before text elements in a two-pass pipeline; custom templates should not rely on opaque shapes occluding earlier `<text>` elements.
+- `RasterizeSVG` and custom templates are intended for developer-authored (trusted) SVG templates; card text fields (`Title`, `Eyebrow`, `Subtitle`, `Footer`) are treated as untrusted text and escaped with `EscapeXML`.
 - `<image>` elements and non-fragment `href`/`xlink:href` attributes are stripped before rasterization; no network or filesystem fetches occur during rendering.
 - `Renderer` is immutable after construction and safe for concurrent goroutines (each text draw instantiates a short-lived `opentype.Face` over the shared read-only `*sfnt.Font`).
 

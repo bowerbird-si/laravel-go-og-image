@@ -21,6 +21,24 @@ func ExampleNewCard() {
 	// 1200 x 630 pixels, PNG=true
 }
 
+func ExampleNewRenderer() {
+	renderer, err := ogimage.NewRenderer(
+		ogimage.WithMaxDimensions(1600, 900),
+		ogimage.WithMaxTextBytes(1024),
+		ogimage.WithCacheControl("public, max-age=7200"),
+	)
+	if err != nil {
+		panic(err)
+	}
+	svg, err := renderer.RenderSVG(ogimage.NewCard("Custom bounds").WithDimensions(800, 420))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(renderer.CacheControl(), strings.Contains(svg, `width="800" height="420"`))
+	// Output:
+	// public, max-age=7200 true
+}
+
 func ExampleEscapeXML() {
 	fmt.Println(ogimage.EscapeXML(`<a> & "b"` + "\x00"))
 	// Output:

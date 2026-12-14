@@ -36,7 +36,7 @@ fmt.Printf("%d x %d pixels, %d bytes\n", card.Width, card.Height, len(png))
 
 [[example]]
 title = "Serve cards from a Laravel for Go route"
-text = "Return an Open Graph PNG response directly from a Laravel for Go route."
+text = "Register `laravelogimage.New()` and return a PNG response from a Laravel for Go route using the shared renderer."
 lang = "go"
 code = '''
 laravel.Options{
@@ -45,7 +45,11 @@ laravel.Options{
 		Web: func(route *routing.Router, _ *config.Config) {
 			route.Get("/og/{title}", func(r *web.Request) *web.Response {
 				card := ogimage.NewCard(r.PathValue("title")).WithEyebrow("Documentation")
-				return laravelogimage.CardPNGResponse(card)
+				res, err := laravelogimage.PNG(r, card)
+				if err != nil {
+					return web.Fail(err)
+				}
+				return res
 			})
 		},
 	},

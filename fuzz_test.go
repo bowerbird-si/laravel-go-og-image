@@ -39,8 +39,9 @@ func FuzzRasterizeSVG(f *testing.F) {
 func FuzzWithFontData(f *testing.F) {
 	f.Add([]byte("not a font"))
 	f.Add([]byte("ttcf\x00\x01\x00\x00\x00\x00\x00\x01"))
+	f.Add(openSansRegularTTF)
 	f.Fuzz(func(t *testing.T, data []byte) {
-		if len(data) > 65536 {
+		if len(data) > 512*1024 {
 			return
 		}
 		_, _ = NewRenderer(WithoutBundledFonts(), WithFontData(data))

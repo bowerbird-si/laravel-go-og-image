@@ -21,7 +21,7 @@ func (d dimensions) validate(width, height int) error {
 	if width <= 0 || height <= 0 {
 		return ErrInvalidDimensions
 	}
-	if width > d.width || height > d.height || int64(width)*int64(height) > MaxPixels {
+	if width > d.width || height > d.height || int64(width) > MaxPixels/int64(height) {
 		return ErrDimensionsTooLarge
 	}
 	return nil
@@ -297,6 +297,10 @@ func (r *Renderer) RenderSVGWithTemplate(card Card, tmpl Template) (string, erro
 	}
 	if err := validateCardText(card, r.maxTextBytes); err != nil {
 		return "", err
+	}
+	switch tmpl.(type) {
+	case DefaultTemplate, *DefaultTemplate:
+		return renderDefaultSVG(card)
 	}
 	return tmpl.RenderSVG(card)
 }

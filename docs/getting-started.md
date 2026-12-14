@@ -40,7 +40,7 @@ See the runnable example in [`example_test.go`](../example_test.go).
 
 ## Serve cards from Laravel for Go
 
-Register `laravelogimage.New()` in `laravel.Options.Packages` to share one configured renderer across routes, or call `laravelogimage.CardPNGResponse(card)` directly in a route handler:
+Register `laravelogimage.New()` in `laravel.Options.Packages` to share one configured renderer across routes via `laravelogimage.PNG(r, card)` or `laravelogimage.SVG(r, card)`:
 
 ```go
 laravel.Options{
@@ -49,14 +49,18 @@ laravel.Options{
 		Web: func(route *routing.Router, _ *config.Config) {
 			route.Get("/og/{title}", func(r *web.Request) *web.Response {
 				card := ogimage.NewCard(r.PathValue("title")).WithEyebrow("Documentation")
-				return laravelogimage.CardPNGResponse(card)
+				res, err := laravelogimage.PNG(r, card)
+				if err != nil {
+					return web.Fail(err)
+				}
+				return res
 			})
 		},
 	},
 }
 ```
 
-Successful responses send `200 OK`, the matching `Content-Type` (`image/png` or `image/svg+xml; charset=utf-8`), `X-Content-Type-Options: nosniff`, and `Cache-Control`. See [`laravelogimage/example_test.go`](../laravelogimage/example_test.go) for the compiled route example.
+For quick standalone routes without registering `laravelogimage.Package`, call `laravelogimage.CardPNGResponse(card)` directly (which always uses `ogimage.DefaultRenderer()` and returns a generic `500` on render error). Successful responses send `200 OK`, the matching `Content-Type` (`image/png` or `image/svg+xml; charset=utf-8`), `X-Content-Type-Options: nosniff`, and `Cache-Control`. See [`laravelogimage/example_test.go`](../laravelogimage/example_test.go) for the compiled route examples.
 
 ## Dependencies
 

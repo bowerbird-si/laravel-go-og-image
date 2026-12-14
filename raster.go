@@ -146,6 +146,7 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 	var stack []frame
 	elementCount := 0
 	rootSeen := false
+	rootClosed := false
 	totalRunes := 0
 
 	defaultStyle := svgTextStyle{
@@ -183,6 +184,13 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 			}
 			if len(stack) >= maxXMLDepth {
 				return nil, fmt.Errorf("%w: nesting depth exceeds %d", ErrSVGParse, maxXMLDepth)
+			}
+
+			if rootClosed {
+				return nil, fmt.Errorf("%w: multiple root elements are not allowed", ErrSVGParse)
+			}
+			if err := checkDuplicateAttrs(t.Attr); err != nil {
+				return nil, err
 			}
 
 			local := t.Name.Local
@@ -311,6 +319,9 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 
 		case xml.CharData:
 			if len(stack) == 0 {
+				if strings.TrimSpace(string(t)) != "" {
+					return nil, fmt.Errorf("%w: unexpected character data outside root element", ErrSVGParse)
+				}
 				continue
 			}
 			top := &stack[len(stack)-1]
@@ -335,6 +346,9 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 			}
 			top := stack[len(stack)-1]
 			stack = stack[:len(stack)-1]
+			if len(stack) == 0 {
+				rootClosed = true
+			}
 
 			if top.inText && (top.name == "text" || top.name == "tspan") && !top.inDefs && !top.inClipPath {
 				content := top.textBuf.String()
@@ -365,6 +379,21 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 	}
 	result.sanitized = cleanBuf.Bytes()
 	return result, nil
+}
+
+func checkDuplicateAttrs(attrs []xml.Attr) error {
+	if len(attrs) < 2 {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(attrs))
+	for _, a := range attrs {
+		key := a.Name.Space + "\x00" + a.Name.Local
+		if _, dup := seen[key]; dup {
+			return fmt.Errorf("%w: duplicate attribute %q", ErrSVGParse, a.Name.Local)
+		}
+		seen[key] = struct{}{}
+	}
+	return nil
 }
 
 // stripHrefAttrs removes external href / xlink:href attributes on elements
