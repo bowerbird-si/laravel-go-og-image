@@ -184,6 +184,15 @@ func TestInvalidAndOversizedFontDataReported(t *testing.T) {
 	if _, err := NewRenderer(WithFontData(oversized)); !errors.Is(err, ErrFontTooLarge) {
 		t.Fatalf("oversized font err = %v, want ErrFontTooLarge", err)
 	}
+	for _, count := range []uint32{MaxFonts + 1, 257} {
+		ttc := make([]byte, 12)
+		copy(ttc[0:4], "ttcf")
+		binary.BigEndian.PutUint32(ttc[4:8], 0x00010000)
+		binary.BigEndian.PutUint32(ttc[8:12], count)
+		if _, err := NewRenderer(WithoutBundledFonts(), WithFontData(ttc)); !errors.Is(err, ErrFontTooLarge) {
+			t.Fatalf("TTC with %d faces err = %v, want ErrFontTooLarge", count, err)
+		}
+	}
 }
 
 type solidColorTemplate struct{}
@@ -428,6 +437,9 @@ func TestValidatesCardSVGAndTemplateDimensionsAndLimits(t *testing.T) {
 		{"multiple roots", `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/><svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>`},
 		{"trailing text", `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>trailing`},
 		{"leading text", `leading<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>`},
+		{"trailing nbsp", `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>` + "\u00a0"},
+		{"trailing whitespace CDATA", `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/><![CDATA[ ]]>`},
+		{"leading whitespace CDATA", `<![CDATA[ ]]><svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>`},
 		{"duplicate attr", `<svg xmlns="http://www.w3.org/2000/svg" width="8" width="8" height="8"/>`},
 	}
 	for _, mc := range malformedCases {

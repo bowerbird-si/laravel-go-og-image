@@ -211,6 +211,14 @@ func parseFontBytes(data []byte) ([]fontFace, error) {
 		return []fontFace{face}, nil
 	}
 
+	// Check TTC header face count before sfnt.ParseCollection, which rejects
+	// collections with >256 faces with a generic format error.
+	if len(owned) >= 12 && string(owned[0:4]) == "ttcf" {
+		if numFonts := binary.BigEndian.Uint32(owned[8:12]); numFonts > MaxFonts {
+			return nil, fmt.Errorf("%w: font collection contains %d faces, limit is %d", ErrFontTooLarge, numFonts, MaxFonts)
+		}
+	}
+
 	col, err := sfnt.ParseCollection(owned)
 	if err != nil || col.NumFonts() == 0 {
 		return nil, fmt.Errorf("%w: invalid TrueType/OpenType font", ErrInvalidFontData)

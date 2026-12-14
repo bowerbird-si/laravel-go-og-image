@@ -162,6 +162,7 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 	}
 
 	for {
+		prevOff := dec.InputOffset()
 		tok, err := dec.Token()
 		if err == io.EOF {
 			break
@@ -169,6 +170,7 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrSVGParse, err)
 		}
+		currOff := dec.InputOffset()
 
 		switch t := tok.(type) {
 		case xml.Directive:
@@ -319,7 +321,7 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 
 		case xml.CharData:
 			if len(stack) == 0 {
-				if strings.TrimSpace(string(t)) != "" {
+				if !isXMLWhitespaceOnly(t) || (prevOff >= 0 && currOff > prevOff && int(currOff) <= len(svg) && strings.Contains(svg[prevOff:currOff], "<![CDATA[")) {
 					return nil, fmt.Errorf("%w: unexpected character data outside root element", ErrSVGParse)
 				}
 				continue
@@ -379,6 +381,15 @@ func parseAndSanitizeSVG(svg string, limits dimensions) (*parsedSVG, error) {
 	}
 	result.sanitized = cleanBuf.Bytes()
 	return result, nil
+}
+
+func isXMLWhitespaceOnly(data []byte) bool {
+	for _, b := range data {
+		if b != ' ' && b != '\t' && b != '\r' && b != '\n' {
+			return false
+		}
+	}
+	return true
 }
 
 func checkDuplicateAttrs(attrs []xml.Attr) error {
