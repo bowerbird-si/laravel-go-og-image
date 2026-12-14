@@ -1,12 +1,10 @@
 # laravel-go-og-image
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-og-image/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-og-image/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/index.md) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-og-image/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-og-image/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![Go reference](https://img.shields.io/badge/pkg.go.dev-reference-blue?style=flat&logo=go)](https://pkg.go.dev/github.com/bowerbird-si/laravel-go-og-image) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://oss.bowerbird.si/go-og-image/) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Pure-Go Open Graph SVG and PNG card generator with cached fonts and pluggable templates for Laravel for Go. Render 1200 × 630 social preview cards in memory without cgo, Node.js, or headless browsers.
-
-**Status:** in development, not released yet.
 
 ## Quick start
 
@@ -44,7 +42,7 @@ The same example runs in CI from [`example_test.go`](example_test.go). For Larav
 
 Import the framework-free core package (`github.com/bowerbird-si/laravel-go-og-image`) for standalone Go services, or add `github.com/bowerbird-si/laravel-go-og-image/laravelogimage` for `go.laravel.com` v0.3.0 package registration and HTTP response helpers.
 
-Read [Getting started](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/getting-started.md), the [Cookbook](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/cookbook.md), and [Differences from the Rust package](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/docs/differences-from-rust.md).
+Read [Getting started](https://oss.bowerbird.si/go-og-image/docs/getting-started/), the [Cookbook](https://oss.bowerbird.si/go-og-image/docs/cookbook/), and [Differences from the Rust package](https://oss.bowerbird.si/go-og-image/docs/differences-from-rust/).
 
 ## Compatibility
 
@@ -55,7 +53,7 @@ Read [Getting started](https://github.com/bowerbird-si/laravel-go-og-image/blob/
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-24 tests · 3 fuzz targets (counted by `kit readme`)
+27 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
