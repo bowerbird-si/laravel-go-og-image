@@ -1,2 +1,6 @@
-// Package ogimage is the laravel-go-og-image module: Pure-Go Open Graph SVG and PNG card generator with cached fonts and pluggable templates for Laravel for Go.
+// Package ogimage generates Open Graph social preview cards as SVG and PNG
+// in pure Go with cached bundled Open Sans fonts and pluggable SVG templates.
+//
+// For Laravel for Go HTTP response helpers and package registration, see the
+// sibling package [github.com/bowerbird-si/laravel-go-og-image/laravelogimage].
 package ogimage

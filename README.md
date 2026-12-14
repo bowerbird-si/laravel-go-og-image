@@ -45,10 +45,13 @@ See the [guide](https://github.com/bowerbird-si/laravel-go-og-image/blob/main/do
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-2 tests (counted by `kit readme`)
+19 tests · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
+## Related packages
+
+- [`laravel-rust-og-image`](https://github.com/bowerbird-si/laravel-rust-og-image): the Rust version of this package.
 <!-- /kit:related -->
 
 ## Contributing

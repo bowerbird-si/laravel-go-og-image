@@ -1,0 +1,21 @@
+Third-party notices for laravel-go-og-image.
+
+------------------------------------------------------------------------
+Open Sans Regular (assets/fonts/OpenSans-Regular.ttf, Version 1.10)
+Open Sans Bold (assets/fonts/OpenSans-Bold.ttf, Version 1.10)
+Source: Google Fonts / Ascender Corporation (https://github.com/google/fonts/tree/90abd17b4f97671435798b6147b698aa9087612f/apache/opensans)
+License: Apache-2.0 (SPDX). The module's code is MIT; this licence covers the bundled fonts.
+Full licence text: LICENSES/Apache-2.0.txt
+------------------------------------------------------------------------
+
+Open Sans Regular (Version 1.10):
+Digitized data copyright © 2010-2011, Google Corporation.
+Manufacturer: Ascender Corporation (http://www.ascendercorp.com/)
+Licensed under the Apache License, Version 2.0
+http://www.apache.org/licenses/LICENSE-2.0
+
+Open Sans Bold (Version 1.10):
+Digitized data copyright © 2010-2011, Google Corporation.
+Manufacturer: Ascender Corporation (http://www.ascendercorp.com/)
+Licensed under the Apache License, Version 2.0
+http://www.apache.org/licenses/LICENSE-2.0
