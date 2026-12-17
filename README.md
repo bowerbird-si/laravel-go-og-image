@@ -40,7 +40,7 @@ The same example runs in CI from [`example_test.go`](example_test.go). For Larav
 
 ## Installation and configuration
 
-Import the framework-free core package (`github.com/bowerbird-si/laravel-go-og-image`) for standalone Go services, or add `github.com/bowerbird-si/laravel-go-og-image/laravelogimage` for `go.laravel.com` v0.3.0 package registration and HTTP response helpers.
+Import the framework-free core package (`github.com/bowerbird-si/laravel-go-og-image`) for standalone Go services, or add `github.com/bowerbird-si/laravel-go-og-image/laravelogimage` for `go.laravel.com` v0.4.0 package registration and HTTP response helpers.
 
 Read [Getting started](https://oss.bowerbird.si/go-og-image/docs/getting-started/), the [Cookbook](https://oss.bowerbird.si/go-og-image/docs/cookbook/), and [Differences from the Rust package](https://oss.bowerbird.si/go-og-image/docs/differences-from-rust/).
 
@@ -49,7 +49,7 @@ Read [Getting started](https://oss.bowerbird.si/go-og-image/docs/getting-started
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-og-image` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-og-image` | `go.laravel.com` v0.4.0 | v0.4.0 | v0.4.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

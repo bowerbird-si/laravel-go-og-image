@@ -4,7 +4,7 @@ Install the module, generate a 1200 × 630 Open Graph PNG in memory with cached 
 
 ## Install
 
-Use Go 1.27 or later with `go.laravel.com` v0.3.0.
+Use Go 1.27 or later with `go.laravel.com` v0.4.0.
 
 ```shellscript
 go get github.com/bowerbird-si/laravel-go-og-image
@@ -13,7 +13,7 @@ go get github.com/bowerbird-si/laravel-go-og-image
 The module splits into two packages:
 
 - `github.com/bowerbird-si/laravel-go-og-image` (`ogimage`): framework-free card, theme, template, and pure-Go SVG/PNG renderer.
-- `github.com/bowerbird-si/laravel-go-og-image/laravelogimage`: `go.laravel.com` v0.3.0 package registration and HTTP response helpers.
+- `github.com/bowerbird-si/laravel-go-og-image/laravelogimage`: `go.laravel.com` v0.4.0 package registration and HTTP response helpers.
 
 ## Render a PNG card
 
@@ -68,7 +68,7 @@ This module requires no cgo. Direct dependencies and bundled data:
 
 - `golang.org/x/image` (BSD-3-Clause): TrueType/OpenType parsing (`sfnt` / `opentype`) and glyph rendering.
 - `github.com/srwiley/oksvg` and `github.com/srwiley/rasterx` (BSD-3-Clause): pure-Go SVG vector, gradient, and viewport rasterization.
-- `go.laravel.com` v0.3.0 (MIT): used only by the `laravelogimage` adapter package.
+- `go.laravel.com` v0.4.0 (MIT): used only by the `laravelogimage` adapter package.
 - Bundled Open Sans Regular and Bold v1.10 fonts (Apache-2.0): see [`NOTICE`](../NOTICE) and [`LICENSES/Apache-2.0.txt`](../LICENSES/Apache-2.0.txt).
 
 ## Next

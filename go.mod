@@ -10,7 +10,7 @@ toolchain go1.27.5
 require (
 	github.com/srwiley/oksvg v0.1.0
 	github.com/srwiley/rasterx v0.0.0-20261128054241-78f2104be592
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 	golang.org/x/image v0.49.0
 )
 
