@@ -15,7 +15,7 @@ title = "Pure-Go bounded rasterization"
 text = "Rasterizes SVG to PNG with `oksvg`, `rasterx`, and `golang.org/x/image` with zero cgo, enforcing dimension, pixel, text, font, and XML limits while ignoring external image references."
 
 [[feature]]
-title = "Laravel for Go 0.3 adapter"
+title = "Laravel for Go v0.7.0 adapter"
 text = "Serve PNG or SVG cards from routes via `laravelogimage.CardPNGResponse`, `PNG`, or `SVG`, setting `Content-Type`, `X-Content-Type-Options: nosniff`, and validated `Cache-Control`."
 
 [[example]]
